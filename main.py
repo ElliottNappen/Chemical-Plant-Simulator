@@ -3,9 +3,9 @@ from drafter import *
 from dataclasses import dataclass
 
 
-# -----------------------------------------
+
 # DATACLASSES
-# -----------------------------------------
+
 
 @dataclass
 class Reactor:
@@ -43,9 +43,9 @@ STARTING_STATE = PlantState(
 )
 
 
-# -----------------------------------------
+
 # HELPER FUNCTIONS
-# -----------------------------------------
+
 
 def game_is_over(state: PlantState) -> bool:
     """Check whether the player has lost the game."""
@@ -53,7 +53,7 @@ def game_is_over(state: PlantState) -> bool:
     if state.safety_score <= 20:
         return True
 
-    if state.money <= 0 and state.raw_materials <= 0:
+    if state.money <= 100 and state.raw_materials <= 10:
         return True
 
     return False
@@ -81,9 +81,9 @@ def check_game(state: PlantState):
     return plant_dashboard(state)
 
 
-# -----------------------------------------
+
 # ROUTE 1: HOME PAGE
-# -----------------------------------------
+
 
 @route
 def index(state: PlantState) -> Page:
@@ -104,9 +104,9 @@ def index(state: PlantState) -> Page:
     ])
 
 
-# -----------------------------------------
+
 # ROUTE 2: NEW GAME
-# -----------------------------------------
+
 
 @route
 def new_game(state: PlantState) -> Page:
@@ -121,9 +121,9 @@ def new_game(state: PlantState) -> Page:
     ])
 
 
-# -----------------------------------------
+
 # ROUTE 3: START GAME
-# -----------------------------------------
+
 
 @route
 def start_game(state: PlantState, plant_name: str) -> Page:
@@ -147,9 +147,8 @@ def start_game(state: PlantState, plant_name: str) -> Page:
     return plant_dashboard(state)
 
 
-# -----------------------------------------
 # ROUTE 4: PLANT DASHBOARD
-# -----------------------------------------
+
 
 @route
 def plant_dashboard(state: PlantState) -> Page:
@@ -161,6 +160,13 @@ def plant_dashboard(state: PlantState) -> Page:
     return Page(state, [
         Header(state.plant_name),
         Header("PLANT DASHBOARD"),
+        "HOW TO PLAY:",
+        "1. Go to Reactor Management and set temperature/rate.",
+        "2. Purchase materials if supplies run low.",
+        "3. Run a production shift.",
+        "4. Monitor safety and finances.",
+        "5. Keep safety above 20 and avoid bankruptcy.",
+        " ",
         "Production Shift: " + str(state.turn_number),
         " ",
         "Available Money: $" + str(round(state.money, 2)),
@@ -177,9 +183,9 @@ def plant_dashboard(state: PlantState) -> Page:
     ])
 
 
-# -----------------------------------------
+
 # ROUTE 5: REACTOR MANAGEMENT
-# -----------------------------------------
+
 
 @route
 def reactor_management(state: PlantState) -> Page:
@@ -193,6 +199,8 @@ def reactor_management(state: PlantState) -> Page:
         " ",
         "Current Temperature: " + str(reactor.temperature),
         "Current Production Rate: " + str(reactor.production_rate),
+        "Higher production rates increase output but use more materials.",
+        "Safe temperature range: 200-400 Celsius.",
         "Currently Operating: " + str(reactor.is_operating),
         " ",
         "Choose a product:",
@@ -215,9 +223,9 @@ def reactor_management(state: PlantState) -> Page:
     ])
 
 
-# -----------------------------------------
+
 # ROUTE 6: UPDATE REACTOR
-# -----------------------------------------
+
 
 @route
 def update_reactor(
@@ -254,9 +262,9 @@ def update_reactor(
     return reactor_management(state)
 
 
-# -----------------------------------------
+
 # ROUTE 7: TOGGLE REACTOR
-# -----------------------------------------
+
 
 @route
 def toggle_reactor(state: PlantState) -> Page:
@@ -268,9 +276,9 @@ def toggle_reactor(state: PlantState) -> Page:
     return reactor_management(state)
 
 
-# -----------------------------------------
+
 # ROUTE 8: RESOURCE MANAGEMENT
-# -----------------------------------------
+
 
 @route
 def resource_management(state: PlantState) -> Page:
@@ -279,9 +287,10 @@ def resource_management(state: PlantState) -> Page:
     return Page(state, [
         Header("RESOURCE MANAGEMENT"),
         "Available Raw Materials: " + str(state.raw_materials),
+        "Each product unit requires 2 raw materials.",
         " ",
         "Purchase additional raw materials.",
-        "Each unit costs $100.",
+        "Each unit costs $50.",
         " ",
         "Enter the amount you wish to purchase:",
         TextBox("quantity", 25),
@@ -292,9 +301,9 @@ def resource_management(state: PlantState) -> Page:
     ])
 
 
-# -----------------------------------------
+
 # ROUTE 9: BUY MATERIALS
-# -----------------------------------------
+
 
 @route
 def buy_materials(state: PlantState, quantity: int) -> Page:
@@ -307,7 +316,7 @@ def buy_materials(state: PlantState, quantity: int) -> Page:
             Button("Return to Resources", "resource_management")
         ])
 
-    cost = quantity * 100
+    cost = quantity * 50
 
     if cost > state.money:
         return Page(state, [
@@ -332,9 +341,9 @@ def buy_materials(state: PlantState, quantity: int) -> Page:
     ])
 
 
-# -----------------------------------------
+
 # ROUTE 10: RUN PRODUCTION
-# -----------------------------------------
+
 
 @route
 def run_production(state: PlantState) -> Page:
@@ -357,15 +366,18 @@ def run_production(state: PlantState) -> Page:
     for reactor in state.reactors:
 
         if reactor.is_operating:
+            
+            expenses = 100
 
             # Check if enough materials are available.
-            possible_production = int(reactor.production_rate / 5)
+            possible_production = max(1, int(reactor.production_rate / 5))
 
             if state.raw_materials < possible_production * 2:
                 possible_production = state.raw_materials // 2
 
             if possible_production <= 0:
-                reactor.is_operating = False
+                shift_expenses = shift_expenses + expenses
+                
 
             else:
                 materials_used = possible_production * 2
@@ -384,7 +396,7 @@ def run_production(state: PlantState) -> Page:
                     product_prices[state.selected_product]
                 )
 
-                expenses = 100 + possible_production * 5
+                expenses = expenses + possible_production * 5
 
                 shift_revenue = shift_revenue + revenue
                 shift_expenses = shift_expenses + expenses
@@ -438,9 +450,8 @@ def run_production(state: PlantState) -> Page:
     ])
 
 
-# -----------------------------------------
 # ROUTE 11: PRODUCTION REPORT
-# -----------------------------------------
+
 
 @route
 def production_report(state: PlantState) -> Page:
@@ -461,9 +472,9 @@ def production_report(state: PlantState) -> Page:
     ])
 
 
-# -----------------------------------------
+
 # ROUTE 12: SAFETY REPORT
-# -----------------------------------------
+
 
 @route
 def safety_report(state: PlantState) -> Page:
@@ -493,9 +504,9 @@ def safety_report(state: PlantState) -> Page:
     ])
 
 
-# -----------------------------------------
+
 # ROUTE 13: FINANCIAL REPORT
-# -----------------------------------------
+
 
 @route
 def financial_report(state: PlantState) -> Page:
@@ -515,9 +526,9 @@ def financial_report(state: PlantState) -> Page:
     ])
 
 
-# -----------------------------------------
+
 # ROUTE 14: GAME OVER
-# -----------------------------------------
+
 
 @route
 def game_over(state: PlantState) -> Page:
@@ -545,17 +556,5 @@ def game_over(state: PlantState) -> Page:
         Button("Play Again", "new_game"),
         Button("Home", "index")
     ])
-
-set_website_title("Chemical Plant Simulator")
-
-set_site_information(
-    "Your Name",
-    "A chemical plant management and engineering simulator.",
-    "Created using Python and the Drafter library.",
-    "See the project planning document in the GitHub repository.",
-    []
-)
-hide_debug_information()
-set_website_framed(False)
 start_server(STARTING_STATE)
 
