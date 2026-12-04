@@ -2,11 +2,17 @@
 from drafter import *
 from dataclasses import dataclass
 
+set_website_title("Chemical Plant Simulator")
+
 set_site_information(
-    "Chemical Plant Simulator",
-    "Elliott Nappen",
-    "https://elliottnappen.github.io/Chemical-Plant-Simulator/"
+    author="Elliott Nappen",
+    description="A chemical plant management simulation game.",
+    sources="Created for CISC. Uses the Drafter framework.",
+    links=["https://github.com/ElliottNappen/Chemical-Plant-Simulator"]
 )
+
+hide_debug_information()
+set_website_framed(False)
 # DATACLASSES
 
 
