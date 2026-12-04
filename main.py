@@ -355,7 +355,7 @@ def run_production(state: PlantState) -> Page:
 
     if game_is_over(state):
         return game_over(state)
-
+#here I use dictionaries to set product prices
     product_prices = {
         "Ammonia": 40,
         "Fertilizer": 50,
