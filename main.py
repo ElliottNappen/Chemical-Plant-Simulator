@@ -8,8 +8,10 @@ set_site_information(
     author="Elliott Nappen",
     description="A chemical plant management simulation game.",
     sources="Created for CISC. Uses the Drafter framework.",
+    planning=[],
     links=["https://github.com/ElliottNappen/Chemical-Plant-Simulator"]
 )
+
 
 hide_debug_information()
 set_website_framed(False)
