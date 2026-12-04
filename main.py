@@ -3,7 +3,7 @@ from drafter import *
 from dataclasses import dataclass
 
 set_site_information(
-    title="Chemical Plant Simulaotr",
+    title="Chemical Plant Simulator",
     author="Elliott Nappen",
     url="https://elliottnappen.github.io/Chemical-Plant-Simulator/"
 )
